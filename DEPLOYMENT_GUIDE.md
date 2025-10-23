@@ -86,11 +86,10 @@ REDIS_PASSWORD=your_redis_password_here
 REDIS_PORT=6379
 
 # JWT
-JWT_SECRET=your_super_secure_jwt_secret_minimum_32_characters
-JWT_EXPIRES_IN=7d
-
-# Cloudinary
-CLOUDINARY_CLOUD_NAME=your_cloud_name
+JWT_SEC# Cloudinary
+CLOUDINARY_CLOUD_NAME=djxtfnmkl
+CLOUDINARY_API_KEY=569152561414327
+CLOUDINARY_API_SECRET=EMXoIcZLbSzAiI54u4u9TcAQ6PED_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 
@@ -101,7 +100,7 @@ SMTP_USER=your_email@gmail.com
 SMTP_PASS=your_app_password
 
 # Frontend
-FRONTEND_URL=https://yourdomain.com
+FRONTEND_URL=https://rse-academy.vercel.app
 ALLOWED_ORIGINS=https://yourdomain.com,https://www.yourdomain.com
 
 # Security

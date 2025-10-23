@@ -152,12 +152,10 @@ npm run dev
 ### Environment Variables
 You'll need to set up these environment variables:
 
-```env
-# Database
-DATABASE_URL="postgresql://username:password@localhost:5432/rse_academy_db"
-
-# JWT
-JWT_SECRET="your-super-secret-jwt-key"
+```env# Cloudinary (# Cloudinary (for file uploads)
+CLOUDINARY_CLOUD_NAME="djxtfnmkl"
+CLOUDINARY_API_KEY="569152561414327"
+CLOUDINARY_API_SECRET="EMXoIcZLbSzAiI54u4u9TcAQ6PE"b7cde2"
 
 # Cloudinary (for file uploads)
 CLOUDINARY_CLOUD_NAME="your-cloud-name"
@@ -165,7 +163,7 @@ CLOUDINARY_API_KEY="your-api-key"
 CLOUDINARY_API_SECRET="your-api-secret"
 
 # Frontend URL
-FRONTEND_URL="http://localhost:5173"
+FRONTEND_URL="https://rse-academy.vercel.app"
 ```
 
 ### External Services
