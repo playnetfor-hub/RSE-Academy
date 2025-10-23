@@ -1,543 +1,473 @@
-# 🚀 RSE Academy - Professional Deployment Guide
+# RSE Academy Backend Deployment Guide
 
-## 📋 Table of Contents
-1. [Prerequisites](#prerequisites)
-2. [Environment Setup](#environment-setup)
-3. [Database Configuration](#database-configuration)
-4. [Production Deployment](#production-deployment)
-5. [SSL Certificate Setup](#ssl-certificate-setup)
-6. [Monitoring & Logging](#monitoring--logging)
-7. [Backup & Recovery](#backup--recovery)
-8. [Scaling & Performance](#scaling--performance)
-9. [Security Hardening](#security-hardening)
-10. [Maintenance & Updates](#maintenance--updates)
+This comprehensive guide covers the deployment of the RSE Academy backend API to various platforms with the updated credentials and configuration.
 
-## Prerequisites
+## 🚀 Quick Start
 
-### System Requirements
-- **OS**: Ubuntu 20.04+ / CentOS 8+ / Debian 11+
-- **RAM**: Minimum 4GB, Recommended 8GB+
-- **CPU**: Minimum 2 cores, Recommended 4+ cores
-- **Storage**: Minimum 50GB SSD
-- **Network**: Stable internet connection
+The backend is now configured with production credentials:
+- **Database**: Supabase PostgreSQL (`https://wvopkxcbxzoutlhlctvp.supabase.co`)
+- **Frontend**: Vercel (`https://rse-academy.vercel.app`)
+- **File Storage**: Cloudinary (`djxtfnmkl`)
 
-### Software Requirements
-- Docker 20.10+
-- Docker Compose 2.0+
-- Git
-- SSL Certificate (Let's Encrypt recommended)
+## 📋 Prerequisites
 
-## Environment Setup
+- Node.js 18+ installed
+- Access to the configured Supabase database
+- Cloudinary account configured
+- Frontend deployed at `https://rse-academy.vercel.app`
 
-### 1. Server Preparation
+## ⚙️ Environment Configuration
 
-```bash
-# Update system
-sudo apt update && sudo apt upgrade -y
-
-# Install Docker
-curl -fsSL https://get.docker.com -o get-docker.sh
-sudo sh get-docker.sh
-sudo usermod -aG docker $USER
-
-# Install Docker Compose
-sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-sudo chmod +x /usr/local/bin/docker-compose
-
-# Install Git
-sudo apt install git -y
-
-# Create application directory
-sudo mkdir -p /opt/rse-academy
-sudo chown $USER:$USER /opt/rse-academy
-cd /opt/rse-academy
-```
-
-### 2. Clone Repository
-
-```bash
-git clone <your-repository-url> .
-cd backend
-```
-
-### 3. Environment Configuration
-
-Create production environment file:
-
-```bash
-cp env.example .env.production
-```
-
-Edit `.env.production` with your production values:
+### Production Environment Variables (Already Configured)
 
 ```env
 # Application
 NODE_ENV=production
 PORT=5000
 
-# Database
-POSTGRES_DB=rse_academy_prod
-POSTGRES_USER=rse_admin
-POSTGRES_PASSWORD=your_secure_password_here
-POSTGRES_PORT=5432
+# Database (Supabase)
+DATABASE_URL=https://wvopkxcbxzoutlhlctvp.supabase.co
 
-# Redis
-REDIS_PASSWORD=your_redis_password_here
-REDIS_PORT=6379
-
-# JWT
-JWT_SECRET=your_super_secure_jwt_secret_minimum_32_characters
+# Authentication
+JWT_SECRET=9e161e0c1cbd5fbd99f4fcaf385bb272058f9fe72835fa6936d7fcdb8cb7cde2
 JWT_EXPIRES_IN=7d
 
-# Cloudinary
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
+# File Storage (Cloudinary)
+CLOUDINARY_CLOUD_NAME=djxtfnmkl
+CLOUDINARY_API_KEY=569152561414327
+CLOUDINARY_API_SECRET=EMXoIcZLbSzAiI54u4u9TcAQ6PE
 
-# Email
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your_email@gmail.com
-SMTP_PASS=your_app_password
+# Frontend Integration
+FRONTEND_URL=https://rse-academy.vercel.app
+ALLOWED_ORIGINS=https://rse-academy.vercel.app
 
-# Frontend
-FRONTEND_URL=https://yourdomain.com
-ALLOWED_ORIGINS=https://yourdomain.com,https://www.yourdomain.com
-
-# Security
-REQUIRE_EMAIL_VERIFICATION=true
+# Security & Performance
 LOG_LEVEL=info
-
-# Monitoring
-GRAFANA_PASSWORD=your_grafana_password
+RATE_LIMIT_WINDOW_MS=900000
+RATE_LIMIT_MAX_REQUESTS=100
 ```
 
-## Database Configuration
+### Environment Validation
 
-### 1. PostgreSQL Optimization
-
-Create `postgresql.conf`:
-
-```conf
-# Memory settings
-shared_buffers = 256MB
-effective_cache_size = 1GB
-work_mem = 4MB
-maintenance_work_mem = 64MB
-
-# Checkpoint settings
-checkpoint_completion_target = 0.9
-wal_buffers = 16MB
-default_statistics_target = 100
-
-# Query optimization
-random_page_cost = 1.1
-effective_io_concurrency = 200
-
-# Logging
-log_destination = 'stderr'
-logging_collector = on
-log_directory = 'pg_log'
-log_filename = 'postgresql-%Y-%m-%d_%H%M%S.log'
-log_rotation_age = 1d
-log_rotation_size = 100MB
-log_min_duration_statement = 1000
-log_line_prefix = '%t [%p]: [%l-1] user=%u,db=%d,app=%a,client=%h '
-
-# Security
-ssl = on
-ssl_cert_file = 'server.crt'
-ssl_key_file = 'server.key'
-```
-
-### 2. Redis Configuration
-
-Create `redis.conf`:
-
-```conf
-# Basic settings
-bind 0.0.0.0
-port 6379
-timeout 300
-tcp-keepalive 60
-
-# Memory management
-maxmemory 512mb
-maxmemory-policy allkeys-lru
-
-# Persistence
-save 900 1
-save 300 10
-save 60 10000
-
-# Security
-requirepass your_redis_password_here
-
-# Logging
-loglevel notice
-logfile /var/log/redis/redis-server.log
-
-# Performance
-tcp-backlog 511
-databases 16
-```
-
-## Production Deployment
-
-### 1. SSL Certificate Setup
+The backend now includes automatic environment validation:
 
 ```bash
-# Install Certbot
-sudo apt install certbot -y
-
-# Generate SSL certificate
-sudo certbot certonly --standalone -d yourdomain.com -d www.yourdomain.com
-
-# Copy certificates to nginx directory
-sudo mkdir -p ssl
-sudo cp /etc/letsencrypt/live/yourdomain.com/fullchain.pem ssl/cert.pem
-sudo cp /etc/letsencrypt/live/yourdomain.com/privkey.pem ssl/key.pem
-sudo chown $USER:$USER ssl/*
+# Validate environment configuration
+npm run env:validate
 ```
 
-### 2. Deploy Application
+## 🏠 Local Development
+
+1. **Install dependencies:**
+```bash
+npm install
+```
+
+2. **Set up environment:**
+```bash
+cp .env.production .env
+# Edit .env for local development if needed
+```
+
+3. **Initialize database:**
+```bash
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+```
+
+4. **Start development server:**
+```bash
+npm run dev
+```
+
+5. **Verify health:**
+```bash
+npm run health:check
+# Or visit: http://localhost:5000/health
+```
+
+## 🌐 Production Deployment
+
+### 1. Vercel (Recommended for this setup)
+
+Vercel is ideal for this configuration as it integrates seamlessly with the existing frontend.
+
+#### Automatic Deployment:
+
+1. **Connect Repository:**
+   - Link your GitHub repository to Vercel
+   - Vercel will auto-detect the Node.js project
+
+2. **Environment Variables:**
+   Set these in Vercel Dashboard → Project Settings → Environment Variables:
+   ```
+   NODE_ENV=production
+   DATABASE_URL=https://wvopkxcbxzoutlhlctvp.supabase.co
+   JWT_SECRET=9e161e0c1cbd5fbd99f4fcaf385bb272058f9fe72835fa6936d7fcdb8cb7cde2
+   CLOUDINARY_CLOUD_NAME=djxtfnmkl
+   CLOUDINARY_API_KEY=569152561414327
+   CLOUDINARY_API_SECRET=EMXoIcZLbSzAiI54u4u9TcAQ6PE
+   FRONTEND_URL=https://rse-academy.vercel.app
+   ALLOWED_ORIGINS=https://rse-academy.vercel.app
+   ```
+
+3. **Deploy:**
+   ```bash
+   npm run vercel:deploy
+   ```
+
+#### Manual Deployment:
 
 ```bash
-# Build and start services
-docker-compose -f docker-compose.prod.yml --env-file .env.production up -d
+# Install Vercel CLI
+npm i -g vercel
 
-# Run database migrations
-docker-compose -f docker-compose.prod.yml exec backend npx prisma migrate deploy
-
-# Seed initial data
-docker-compose -f docker-compose.prod.yml exec backend npm run db:seed
-
-# Verify deployment
-docker-compose -f docker-compose.prod.yml ps
+# Login and deploy
+vercel login
+vercel --prod
 ```
 
-### 3. Verify Deployment
+### 2. Railway
+
+Perfect for the Supabase + Node.js stack:
+
+1. **Connect Repository:**
+   - Import project from GitHub
+   - Railway auto-detects Node.js
+
+2. **Environment Variables:**
+   Add all production variables in Railway dashboard
+
+3. **Custom Domain:**
+   - Add your domain in Railway settings
+   - Update `FRONTEND_URL` and `ALLOWED_ORIGINS` accordingly
+
+### 3. Render
+
+Great alternative with PostgreSQL support:
+
+1. **Create Web Service:**
+   - Connect GitHub repository
+   - Build Command: `npm run build`
+   - Start Command: `npm run start:prod`
+
+2. **Environment Variables:**
+   Set all production variables in Render dashboard
+
+### 4. DigitalOcean App Platform
+
+1. **Create App:**
+   - Import from GitHub
+   - Configure build settings
+
+2. **Environment:**
+   - Add all environment variables
+   - Set health check to `/health`
+
+### 5. Docker Deployment
+
+#### Local Docker:
+```bash
+# Start all services
+npm run docker:run
+
+# View backend logs
+npm run docker:logs
+
+# Stop services
+npm run docker:stop
+```
+
+#### Production Docker:
+```bash
+# Build production image
+docker build -f Dockerfile.prod -t rse-academy-backend .
+
+# Run with production environment
+docker run -d \
+  --name rse-academy-backend \
+  -p 5000:5000 \
+  --env-file .env.production \
+  rse-academy-backend
+```
+
+## 🗄️ Database Management
+
+### Supabase Configuration (Current Setup)
+
+The database is already configured with Supabase. To manage:
+
+1. **Access Supabase Dashboard:**
+   - URL: `https://wvopkxcbxzoutlhlctvp.supabase.co`
+   - Use your Supabase credentials
+
+2. **Run Migrations:**
+   ```bash
+   npm run db:migrate:prod
+   ```
+
+3. **Generate Prisma Client:**
+   ```bash
+   npm run db:generate
+   ```
+
+### Database Maintenance
 
 ```bash
-# Check application health
-curl -f https://yourdomain.com/health
+# Reset database (development only)
+npm run db:reset
 
-# Check logs
-docker-compose -f docker-compose.prod.yml logs backend
+# Push schema changes
+npm run db:push
 
-# Check database connection
-docker-compose -f docker-compose.prod.yml exec backend npx prisma db pull
+# Open Prisma Studio
+npm run db:studio
 ```
 
-## Monitoring & Logging
+## 📁 File Storage (Cloudinary)
 
-### 1. Access Monitoring Dashboards
+Cloudinary is configured with the provided credentials:
 
-- **Grafana**: https://yourdomain.com:3000 (admin/your_grafana_password)
-- **Prometheus**: https://yourdomain.com:9090
+- **Cloud Name:** `djxtfnmkl`
+- **Upload Folder:** `rse-academy`
+- **Supported Formats:** Images, PDFs, Videos, Documents
+- **Size Limit:** 50MB per file
 
-### 2. Log Management
+### Cloudinary Dashboard Access:
+- Login to Cloudinary with your account
+- Verify the cloud name matches `djxtfnmkl`
+
+## 🔒 Security Configuration
+
+### CORS Setup
+The backend is configured to allow requests from:
+- `https://rse-academy.vercel.app` (production frontend)
+- `http://localhost:5173` (development frontend)
+
+### Rate Limiting
+- **Window:** 15 minutes (900,000ms)
+- **Max Requests:** 100 per IP per window
+
+### Security Headers
+- Helmet.js configured with CSP
+- HSTS enabled
+- XSS protection
+- CORS properly configured
+
+## 📊 Monitoring & Health Checks
+
+### Health Check Endpoint
+
+Access `/health` for comprehensive system status:
 
 ```bash
-# View application logs
-docker-compose -f docker-compose.prod.yml logs -f backend
-
-# View nginx logs
-docker-compose -f docker-compose.prod.yml logs -f nginx
-
-# View database logs
-docker-compose -f docker-compose.prod.yml logs -f postgres
+curl https://your-api-domain.com/health
 ```
 
-### 3. Performance Monitoring
+**Response Example:**
+```json
+{
+  "status": "OK",
+  "timestamp": "2024-01-01T00:00:00.000Z",
+  "services": {
+    "database": "OK",
+    "cloudinary": "OK",
+    "redis": "OK"
+  },
+  "configuration": {
+    "nodeEnv": "production",
+    "hasDatabase": true,
+    "hasCloudinary": true,
+    "frontendUrl": "https://rse-academy.vercel.app"
+  }
+}
+```
+
+### Error Handling
+
+Enhanced error handling includes:
+- Structured error responses
+- Request tracing with unique IDs
+- Detailed logging (non-sensitive data only)
+- Prisma error translation
+- JWT error handling
+- File upload error management
+
+### Logging
+
+Logs include:
+- Request/response times
+- Error details with stack traces (development)
+- User actions (audit trail)
+- Performance metrics
+- Security events
+
+## 🚀 Performance Optimization
+
+### Database Optimization
+- Connection pooling via Prisma
+- Optimized queries with proper indexing
+- Supabase handles scaling automatically
+
+### Caching Strategy
+- Redis integration ready (optional)
+- Cloudinary CDN for files
+- API response caching for expensive operations
+
+### Security Best Practices
+- Environment variable validation
+- Secure JWT configuration
+- Rate limiting per IP
+- Input sanitization
+- CORS restrictions
+
+## 🔧 Troubleshooting
+
+### Common Issues & Solutions
+
+1. **Database Connection Failed**
+   ```bash
+   # Verify Supabase URL and credentials
+   npm run env:validate
+   
+   # Check network connectivity
+   curl -I https://wvopkxcbxzoutlhlctvp.supabase.co
+   ```
+
+2. **Cloudinary Upload Errors**
+   ```bash
+   # Verify credentials in dashboard
+   # Check file size (max 50MB)
+   # Ensure supported file format
+   ```
+
+3. **CORS Errors**
+   ```bash
+   # Verify ALLOWED_ORIGINS includes your frontend URL
+   # Check for trailing slashes
+   # Ensure HTTPS in production
+   ```
+
+4. **JWT Token Issues**
+   ```bash
+   # Verify JWT_SECRET length (minimum 32 chars)
+   # Check token expiration settings
+   # Ensure consistent secret across deployments
+   ```
+
+### Debug Commands
 
 ```bash
-# Check system resources
-docker stats
+# Validate environment
+npm run env:validate
 
-# Check database performance
-docker-compose -f docker-compose.prod.yml exec backend npm run db:analyze
+# Check health status
+npm run health:check
 
-# Check cache performance
-docker-compose -f docker-compose.prod.yml exec backend npm run cache:stats
+# View detailed logs
+npm run docker:logs
+
+# Test database connection
+npm run db:studio
 ```
 
-## Backup & Recovery
+## 📈 Scaling Considerations
 
-### 1. Database Backup
+### Horizontal Scaling
+- Multiple backend instances behind load balancer
+- Shared Redis for session storage
+- Database read replicas (Supabase Pro)
 
-```bash
-#!/bin/bash
-# backup-db.sh
+### Vertical Scaling
+- Increase server resources
+- Optimize database queries
+- Implement advanced caching
 
-DATE=$(date +%Y%m%d_%H%M%S)
-BACKUP_DIR="/opt/rse-academy/backups"
-mkdir -p $BACKUP_DIR
+### Monitoring Integration
 
-# Create database backup
-docker-compose -f docker-compose.prod.yml exec -T postgres pg_dump -U rse_admin rse_academy_prod > $BACKUP_DIR/db_backup_$DATE.sql
+Recommended monitoring services:
+- **Sentry** for error tracking
+- **LogRocket** for session replay
+- **Uptime Robot** for availability monitoring
+- **Vercel Analytics** for performance insights
 
-# Compress backup
-gzip $BACKUP_DIR/db_backup_$DATE.sql
+## 🔄 CI/CD Pipeline
 
-# Keep only last 7 days of backups
-find $BACKUP_DIR -name "db_backup_*.sql.gz" -mtime +7 -delete
-
-echo "Database backup completed: db_backup_$DATE.sql.gz"
-```
-
-### 2. File Backup
-
-```bash
-#!/bin/bash
-# backup-files.sh
-
-DATE=$(date +%Y%m%d_%H%M%S)
-BACKUP_DIR="/opt/rse-academy/backups"
-mkdir -p $BACKUP_DIR
-
-# Backup uploads
-tar -czf $BACKUP_DIR/uploads_backup_$DATE.tar.gz uploads/
-
-# Backup logs
-tar -czf $BACKUP_DIR/logs_backup_$DATE.tar.gz logs/
-
-# Keep only last 30 days of file backups
-find $BACKUP_DIR -name "*_backup_*.tar.gz" -mtime +30 -delete
-
-echo "File backup completed"
-```
-
-### 3. Automated Backups
-
-```bash
-# Add to crontab
-crontab -e
-
-# Add these lines:
-0 2 * * * /opt/rse-academy/backend/backup-db.sh
-0 3 * * * /opt/rse-academy/backend/backup-files.sh
-```
-
-### 4. Recovery Procedures
-
-```bash
-# Restore database
-gunzip -c backups/db_backup_YYYYMMDD_HHMMSS.sql.gz | docker-compose -f docker-compose.prod.yml exec -T postgres psql -U rse_admin -d rse_academy_prod
-
-# Restore files
-tar -xzf backups/uploads_backup_YYYYMMDD_HHMMSS.tar.gz
-tar -xzf backups/logs_backup_YYYYMMDD_HHMMSS.tar.gz
-```
-
-## Scaling & Performance
-
-### 1. Horizontal Scaling
+### GitHub Actions (Recommended)
 
 ```yaml
-# docker-compose.scale.yml
-version: '3.8'
-services:
-  backend:
-    deploy:
-      replicas: 3
-      resources:
-        limits:
-          memory: 1G
-          cpus: '0.5'
-        reservations:
-          memory: 512M
-          cpus: '0.25'
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
+name: Deploy to Production
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test
+      - uses: amondnet/vercel-action@v20
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.ORG_ID }}
+          vercel-project-id: ${{ secrets.PROJECT_ID }}
+          vercel-args: '--prod'
 ```
 
-### 2. Load Balancing
+## 📞 Support & Maintenance
 
-```bash
-# Scale backend services
-docker-compose -f docker-compose.prod.yml up -d --scale backend=3
-```
+### Regular Maintenance Tasks
 
-### 3. Database Optimization
+1. **Weekly:**
+   - Check error logs
+   - Monitor performance metrics
+   - Verify backup integrity
 
-```bash
-# Run database optimization
-docker-compose -f docker-compose.prod.yml exec backend npm run db:optimize
+2. **Monthly:**
+   - Update dependencies
+   - Review security logs
+   - Optimize database performance
 
-# Analyze query performance
-docker-compose -f docker-compose.prod.yml exec backend npm run db:analyze
-```
-
-## Security Hardening
-
-### 1. Firewall Configuration
-
-```bash
-# Install UFW
-sudo apt install ufw -y
-
-# Configure firewall
-sudo ufw default deny incoming
-sudo ufw default allow outgoing
-sudo ufw allow ssh
-sudo ufw allow 80/tcp
-sudo ufw allow 443/tcp
-sudo ufw enable
-```
-
-### 2. SSL Certificate Auto-Renewal
-
-```bash
-# Add to crontab
-crontab -e
-
-# Add this line:
-0 12 * * * /usr/bin/certbot renew --quiet && docker-compose -f /opt/rse-academy/backend/docker-compose.prod.yml restart nginx
-```
-
-### 3. Security Updates
-
-```bash
-# Create update script
-cat > update-system.sh << 'EOF'
-#!/bin/bash
-sudo apt update && sudo apt upgrade -y
-docker-compose -f docker-compose.prod.yml pull
-docker-compose -f docker-compose.prod.yml up -d
-EOF
-
-chmod +x update-system.sh
-```
-
-## Maintenance & Updates
-
-### 1. Application Updates
-
-```bash
-# Pull latest changes
-git pull origin main
-
-# Rebuild and restart
-docker-compose -f docker-compose.prod.yml down
-docker-compose -f docker-compose.prod.yml build --no-cache
-docker-compose -f docker-compose.prod.yml up -d
-
-# Run migrations
-docker-compose -f docker-compose.prod.yml exec backend npx prisma migrate deploy
-```
-
-### 2. Database Maintenance
-
-```bash
-# Weekly maintenance script
-cat > weekly-maintenance.sh << 'EOF'
-#!/bin/bash
-echo "Starting weekly maintenance..."
-
-# Vacuum database
-docker-compose -f docker-compose.prod.yml exec postgres psql -U rse_admin -d rse_academy_prod -c "VACUUM ANALYZE;"
-
-# Clean old logs
-docker-compose -f docker-compose.prod.yml exec backend npm run logs:cleanup
-
-# Optimize cache
-docker-compose -f docker-compose.prod.yml exec backend npm run cache:optimize
-
-echo "Weekly maintenance completed"
-EOF
-
-chmod +x weekly-maintenance.sh
-```
-
-### 3. Health Checks
-
-```bash
-# Health check script
-cat > health-check.sh << 'EOF'
-#!/bin/bash
-echo "Checking application health..."
-
-# Check if containers are running
-if ! docker-compose -f docker-compose.prod.yml ps | grep -q "Up"; then
-    echo "ERROR: Some containers are not running"
-    exit 1
-fi
-
-# Check application endpoint
-if ! curl -f https://yourdomain.com/health > /dev/null 2>&1; then
-    echo "ERROR: Application health check failed"
-    exit 1
-fi
-
-# Check database connection
-if ! docker-compose -f docker-compose.prod.yml exec backend npx prisma db pull > /dev/null 2>&1; then
-    echo "ERROR: Database connection failed"
-    exit 1
-fi
-
-echo "All health checks passed"
-EOF
-
-chmod +x health-check.sh
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Container won't start**
-   ```bash
-   docker-compose -f docker-compose.prod.yml logs backend
-   ```
-
-2. **Database connection issues**
-   ```bash
-   docker-compose -f docker-compose.prod.yml exec postgres psql -U rse_admin -d rse_academy_prod
-   ```
-
-3. **SSL certificate issues**
-   ```bash
-   sudo certbot certificates
-   ```
-
-4. **Performance issues**
-   ```bash
-   docker stats
-   docker-compose -f docker-compose.prod.yml exec backend npm run db:analyze
-   ```
+3. **Quarterly:**
+   - Security audit
+   - Performance review
+   - Capacity planning
 
 ### Emergency Procedures
 
-1. **Rollback to previous version**
-   ```bash
-   git checkout <previous-commit>
-   docker-compose -f docker-compose.prod.yml up -d
-   ```
+1. **Service Down:**
+   - Check health endpoint
+   - Verify environment variables
+   - Check database connectivity
+   - Review recent deployments
 
-2. **Emergency maintenance mode**
-   ```bash
-   # Create maintenance page
-   echo "Site under maintenance" > maintenance.html
-   # Update nginx to serve maintenance page
-   ```
+2. **High Error Rate:**
+   - Check application logs
+   - Verify external service status
+   - Monitor resource usage
 
-## Support & Documentation
+### Contact & Resources
 
-- **API Documentation**: https://yourdomain.com/api-docs
-- **Monitoring**: https://yourdomain.com:3000
-- **Logs**: `/opt/rse-academy/backend/logs/`
+- **Health Check:** `https://your-api-domain.com/health`
+- **API Documentation:** `https://your-api-domain.com/api-docs`
+- **Environment Guide:** `./ENVIRONMENT_SETUP.md`
+- **Frontend Integration:** `./FRONTEND_INTEGRATION_GUIDE.md`
 
-## 🎉 Deployment Complete!
+---
 
-Your RSE Academy platform is now running in production with:
-- ✅ High availability and scalability
-- ✅ SSL encryption and security
-- ✅ Monitoring and logging
-- ✅ Automated backups
-- ✅ Performance optimization
-- ✅ Professional maintenance procedures
+## ✅ Deployment Checklist
 
-**Your platform is ready to serve thousands of users! 🚀**
+- [ ] Environment variables configured
+- [ ] Database migrations applied
+- [ ] Cloudinary credentials verified
+- [ ] CORS origins updated
+- [ ] Health check passing
+- [ ] SSL/HTTPS enabled
+- [ ] Monitoring configured
+- [ ] Backup strategy implemented
+- [ ] Error tracking setup
+- [ ] Performance monitoring active
