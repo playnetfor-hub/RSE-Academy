@@ -1,0 +1,518 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String
+  password          String
+  avatar            String?
+  role              UserRole
+  isActive          Boolean   @default(true)
+  isEmailVerified   Boolean   @default(false)
+  emailVerificationToken String?
+  passwordResetToken String?
+  passwordResetExpires DateTime?
+  lastLoginAt       DateTime?
+  loginAttempts     Int       @default(0)
+  lockedUntil       DateTime?
+  twoFactorSecret   String?
+  twoFactorEnabled  Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Student specific fields
+  balance                    Float?   @default(0)
+  preferredCategoryId        String?
+  studentPhoneNumber         String?
+  parentPhoneNumber          String?
+  parentAnotherPhoneNumber   String?
+  dateOfBirth               DateTime?
+  gender                    Gender?
+  address                   String?
+  emergencyContact          String?
+  emergencyPhone            String?
+
+  // Teacher specific fields
+  subjectIds      String[]
+  commissionRate  Float?   @default(0.7)
+  bio             String?
+  qualifications  String[]
+  experience      Int?     // years of experience
+  rating          Float?   @default(0)
+  totalRatings    Int      @default(0)
+  isVerified      Boolean  @default(false)
+  verificationDocuments String[]
+
+  // Relations
+  enrollments        Enrollment[]
+  quizAttempts       QuizAttempt[]
+  courseProgress     CourseProgress[]
+  transactions       Transaction[]
+  depositRequests    DepositRequest[]
+  withdrawalRequests WithdrawalRequest[]
+  chatMessages       ChatMessage[]
+  courses            Course[]        @relation("TeacherCourses")
+  quizzes            Quiz[]          @relation("TeacherQuizzes")
+  reviews            Review[]       @relation("StudentReviews")
+  teacherReviews     Review[]       @relation("TeacherReviews")
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+  sessions           UserSession[]
+
+  @@map("users")
+}
+
+model UserSession {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  deviceInfo String?
+  ipAddress String?
+  userAgent String?
+  isActive  Boolean  @default(true)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_sessions")
+}
+
+model CourseCategory {
+  id          String   @id @default(cuid())
+  name        Json     // { en: string, ar: string }
+  description Json?    // { en: string, ar: string }
+  icon        String?
+  color       String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  subjects Subject[]
+  courses  Course[]
+
+  @@map("course_categories")
+}
+
+model Subject {
+  id         String @id @default(cuid())
+  name       Json   // { en: string, ar: string }
+  categoryId String
+
+  // Relations
+  category CourseCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  courses  Course[]
+
+  @@map("subjects")
+}
+
+model Course {
+  id              String        @id @default(cuid())
+  title           String
+  description     String
+  shortDescription String?
+  price           Float
+  originalPrice   Float?
+  categoryId      String
+  subjectId       String
+  teacherId       String
+  quizId          String?
+  quizRequirement String?       // 'required' | 'optional'
+  validityDays    Int?
+  difficulty      Difficulty    @default(BEGINNER)
+  language        String        @default("ar")
+  thumbnail       String?
+  previewVideo    String?
+  duration        Int?          // in minutes
+  isPublished     Boolean       @default(false)
+  isFeatured      Boolean       @default(false)
+  tags            String[]
+  prerequisites   String[]
+  learningOutcomes String[]
+  rating          Float         @default(0)
+  totalRatings    Int           @default(0)
+  enrollmentCount Int           @default(0)
+  completionRate  Float         @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  publishedAt     DateTime?
+
+  // Relations
+  category   CourseCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  subject    Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher    User           @relation("TeacherCourses", fields: [teacherId], references: [id], onDelete: Cascade)
+  quiz       Quiz?           @relation(fields: [quizId], references: [id], onDelete: SetNull)
+  materials  CourseMaterial[]
+  enrollments Enrollment[]
+  reviews    Review[]
+  analytics  CourseAnalytics[]
+
+  @@map("courses")
+}
+
+model CourseMaterial {
+  id       String           @id @default(cuid())
+  title    String
+  type     MaterialType
+  content  String
+  courseId String
+
+  // Relations
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@map("course_materials")
+}
+
+model Quiz {
+  id          String   @id @default(cuid())
+  title       String
+  timeLimit   Int?     // in minutes
+  teacherId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  teacher   User           @relation("TeacherQuizzes", fields: [teacherId], references: [id], onDelete: Cascade)
+  questions QuizQuestion[]
+  courses   Course[]
+  attempts  QuizAttempt[]
+
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id            String   @id @default(cuid())
+  question      String
+  options       String[]
+  correctAnswer String
+  quizId        String
+
+  // Relations
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("quiz_questions")
+}
+
+model Enrollment {
+  id        String    @id @default(cuid())
+  courseId  String
+  userId    String
+  enrolledAt DateTime @default(now())
+  expiresAt DateTime?
+
+  // Relations
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, userId])
+  @@map("enrollments")
+}
+
+model CourseProgress {
+  id           String @id @default(cuid())
+  userId       String
+  courseId     String
+  materialIds  String[] // Array of completed material IDs
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("course_progress")
+}
+
+model QuizAttempt {
+  id             String   @id @default(cuid())
+  quizId         String
+  userId         String
+  score          Int
+  totalQuestions Int
+  answers        String[]
+  completedAt    DateTime @default(now())
+
+  // Relations
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("quiz_attempts")
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  userId      String
+  userName    String
+  type        TransactionType
+  amount      Float
+  description String
+  createdAt   DateTime        @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
+
+model FinancialCode {
+  id      String   @id @default(cuid())
+  code    String   @unique
+  value   Float
+  isUsed  Boolean  @default(false)
+  usedBy  String?
+  usedAt  DateTime?
+  createdAt DateTime @default(now())
+
+  @@map("financial_codes")
+}
+
+model DepositRequest {
+  id              String            @id @default(cuid())
+  userId          String
+  userName        String
+  userEmail       String
+  amount          Float
+  senderNumber    String
+  transactionImage String
+  status          RequestStatus     @default(PENDING)
+  submittedAt     DateTime          @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("deposit_requests")
+}
+
+model WithdrawalRequest {
+  id            String        @id @default(cuid())
+  teacherId     String
+  teacherName   String
+  amount        Float
+  paymentMethod String
+  accountDetails String
+  status        RequestStatus @default(PENDING)
+  requestedAt   DateTime      @default(now())
+
+  // Relations
+  teacher User @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@map("withdrawal_requests")
+}
+
+model ChatConversation {
+  id            String   @id @default(cuid())
+  studentId     String
+  studentName   String
+  lastUpdated   DateTime @default(now())
+  isReadByAdmin Boolean  @default(false)
+
+  // Relations
+  messages ChatMessage[]
+
+  @@map("chat_conversations")
+}
+
+model ChatMessage {
+  id           String      @id @default(cuid())
+  conversationId String
+  senderId     String
+  senderRole   UserRole
+  content      String
+  contentType  ContentType @default(TEXT)
+  timestamp    DateTime    @default(now())
+
+  // Relations
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User             @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@map("chat_messages")
+}
+
+model PlatformBalance {
+  id      String   @id @default(cuid())
+  balance Float    @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@map("platform_balance")
+}
+
+// Additional Models
+model Review {
+  id        String   @id @default(cuid())
+  courseId  String
+  studentId String
+  teacherId String
+  rating    Int      // 1-5 stars
+  comment   String?
+  isVerified Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student  User   @relation("StudentReviews", fields: [studentId], references: [id], onDelete: Cascade)
+  teacher  User   @relation("TeacherReviews", fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, studentId])
+  @@map("reviews")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  data      Json?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model AuditLog {
+  id        String     @id @default(cuid())
+  userId    String
+  action    String
+  resource  String
+  resourceId String?
+  details   Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("audit_logs")
+}
+
+model CourseAnalytics {
+  id        String   @id @default(cuid())
+  courseId  String
+  date      DateTime @default(now())
+  views     Int      @default(0)
+  enrollments Int    @default(0)
+  completions Int    @default(0)
+  revenue   Float    @default(0)
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, date])
+  @@map("course_analytics")
+}
+
+model SystemSettings {
+  id    String @id @default(cuid())
+  key   String @unique
+  value Json
+  description String?
+  updatedAt DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+model EmailTemplate {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  subject   String
+  body      String
+  variables String[] // Available template variables
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("email_templates")
+}
+
+model ApiKey {
+  id        String   @id @default(cuid())
+  name      String
+  key       String   @unique
+  permissions String[] // API permissions
+  isActive  Boolean  @default(true)
+  lastUsed  DateTime?
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@map("api_keys")
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum MaterialType {
+  VIDEO
+  DOCUMENT
+  PDF
+  AUDIO
+  IMAGE
+  INTERACTIVE
+}
+
+enum TransactionType {
+  PURCHASE
+  REDEMPTION
+  COMMISSION
+  PAYOUT
+  ADJUSTMENT
+  PLATFORM_FEE
+  REFUND
+  BONUS
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum ContentType {
+  TEXT
+  IMAGE
+  FILE
+  VIDEO
+}
+
+enum NotificationType {
+  COURSE_ENROLLMENT
+  COURSE_COMPLETION
+  QUIZ_RESULT
+  PAYMENT_RECEIVED
+  PAYMENT_FAILED
+  WITHDRAWAL_APPROVED
+  WITHDRAWAL_REJECTED
+  DEPOSIT_APPROVED
+  DEPOSIT_REJECTED
+  SYSTEM_ANNOUNCEMENT
+  COURSE_REVIEW
+  TEACHER_MESSAGE
+}
