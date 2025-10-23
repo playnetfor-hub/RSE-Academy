@@ -1,10 +1,10 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
-import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
 import compression from 'compression';
 import { setupSwagger } from './config/swagger';
@@ -25,8 +25,7 @@ import { setupSocketHandlers } from './services/socketService';
 import { requestLogger, errorLogger } from './services/loggerService';
 import { securityHeaders, corsOptions, sanitizeInput, requestId, responseTime } from './middleware/security';
 
-// Load environment variables
-dotenv.config();
+// Environment variables are loaded via the top-level import 'dotenv/config'
 
 const app = express();
 const PORT = process.env.PORT || 5000;
