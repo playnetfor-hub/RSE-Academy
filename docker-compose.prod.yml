@@ -56,20 +56,20 @@ services:
     environment:
       NODE_ENV: production
       PORT: 5000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-rse_academy_db}
+      DATABASE_URL: https://wvopkxcbxzoutlhlctvp.supabase.co
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: 9e161e0c1cbd5fbd99f4fcaf385bb272058f9fe72835fa6936d7fcdb8cb7cde2
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
-      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
-      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
-      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      CLOUDINARY_CLOUD_NAME: djxtfnmkl
+      CLOUDINARY_API_KEY: 569152561414327
+      CLOUDINARY_API_SECRET: EMXoIcZLbSzAiI54u4u9TcAQ6PE
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASS: ${SMTP_PASS}
-      FRONTEND_URL: ${FRONTEND_URL}
+      FRONTEND_URL: https://rse-academy.vercel.app
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-false}

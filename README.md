@@ -56,15 +56,11 @@ A comprehensive backend API for the RSE Academy learning platform built with Nod
    PORT=5000
    
    # Database
-   DATABASE_URL="postgresql://username:password@localhost:5432/rse_academy_db"
+   DATABASE_URL="https://wvopkxcbxzoutlhlctvp.supabase.co"
    
    # JWT
-   JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
-   JWT_EXPIRES_IN=7d
-   
-   # Cloudinary (for file uploads)
-   CLOUDINARY_CLOUD_NAME=your-cloud-name
-   CLOUDINARY_API_KEY=your-api-key
+   JWT_SECRET=9e161e0c1cbd5fbd99f4fcaf385bb   # Cloudinary (for file uploads)
+   CLOUDINAR   CLOUDINARY_API_SECRET=EMXoIcZLbSzAiI54u4u9TcAQ6PEAPI_KEY=your-api-key
    CLOUDINARY_API_SECRET=your-api-secret
    
    # Email Configuration
@@ -74,7 +70,7 @@ A comprehensive backend API for the RSE Academy learning platform built with Nod
    SMTP_PASS=your-app-password
    
    # Frontend URL
-   FRONTEND_URL=http://localhost:5173
+   FRONTEND_URL=https://rse-academy.vercel.app
    
    # Rate Limiting
    RATE_LIMIT_WINDOW_MS=900000
@@ -254,30 +250,14 @@ The database includes the following main entities:
 5. Set up proper CORS origins
 6. Configure rate limiting for production load
 
-### Docker Deployment
-
-```dockerfile
-FROM node:18-alpine
-
-WORKDIR /app
-
-COPY package*.json ./
-RUN npm ci --only=production
-
-COPY . .
-RUN npm run build
-
-EXPOSE 5000
-
-CMD ["npm", "start"]
-```
-
-### Environment Variables for Production
-
-```env
-NODE_ENV=production
-PORT=5000
-DATABASE_URL=postgresql://user:password@host:port/database
+### Docker DeploymeDATABASE_URL=https://wvopkxcbxzoutlhlctvp.supabase.co
+JWT_SECRDATABASE_URL=https://wvopkxcbxzoutlhlctvp.supabase.co
+JWT_SECRET=9e161e0c1cbd5fbd99f4fcaf385bb272058f9fe72835fa6936d7fcdb8cb7cde2
+JWT_EXPIRES_IN=7d
+CLOUDINARY_CLOUD_NAME=djxtfnmkl
+CLOUDINARY_API_KEY=569152561414327
+CLOUDINARY_API_SECRET=EMXoIcZLbSzAiI54u4u9TcAQ6PE
+FRONTEND_URL=https://rse-academy.vercel.apptgresql://user:password@host:port/database
 JWT_SECRET=your-production-jwt-secret
 JWT_EXPIRES_IN=7d
 CLOUDINARY_CLOUD_NAME=your-cloud-name

@@ -36,7 +36,7 @@ export const securityHeaders = helmet({
 // CORS configuration
 export const corsOptions = {
   origin: function (origin: string | undefined, callback: Function) {
-    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:5173'];
+    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || ['https://rse-academy.vercel.app'];
     
     // Allow requests with no origin (mobile apps, Postman, etc.)
     if (!origin) return callback(null, true);
