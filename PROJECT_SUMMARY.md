@@ -165,7 +165,7 @@ CLOUDINARY_API_KEY="your-api-key"
 CLOUDINARY_API_SECRET="your-api-secret"
 
 # Frontend URL
-FRONTEND_URL="http://localhost:5173"
+FRONTEND_URL="https://rse-academy.vercel.app"
 ```
 
 ### External Services

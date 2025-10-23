@@ -79,18 +79,14 @@ PORT=5000
 POSTGRES_DB=rse_academy_prod
 POSTGRES_USER=rse_admin
 POSTGRES_PASSWORD=your_secure_password_here
-POSTGRES_PORT=5432
-
-# Redis
-REDIS_PASSWORD=your_redis_password_here
-REDIS_PORT=6379
-
-# JWT
-JWT_SECRET=your_super_secure_jwt_secret_minimum_32_characters
+POST# JWT
+JWT_SECRET=9e161e0c1cbd5fbd99f4fcaf385bb272058f9fe72835fa6936d7fcdb8cb7cde2
 JWT_EXPIRES_IN=7d
 
 # Cloudinary
-CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_CLOUD_NAME=djxtfnmkl
+CLOUDINARY_API_KEY=569152561414327
+CLOUDINARY_API_SECRET=EMXoIcZLbSzAiI54u4u9TcAQ6PED_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 

@@ -143,7 +143,7 @@ if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
   // Setup Socket.IO only for non-Vercel environments
   const io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_URL || "http://localhost:5173",
+      origin: process.env.FRONTEND_URL || "https://rse-academy.vercel.app",
       methods: ["GET", "POST"]
     }
   });
@@ -154,7 +154,7 @@ if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
   server.listen(PORT, () => {
     console.log(`🚀 Server running on port ${PORT}`);
     console.log(`📊 Environment: ${process.env.NODE_ENV}`);
-    console.log(`🌐 CORS enabled for: ${process.env.FRONTEND_URL || "http://localhost:5173"}`);
+    console.log(`🌐 CORS enabled for: ${process.env.FRONTEND_URL || "https://rse-academy.vercel.app"}`);
     console.log(`📚 API Documentation: http://localhost:${PORT}/api-docs`);
   });
 }

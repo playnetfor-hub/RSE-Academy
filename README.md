@@ -69,9 +69,8 @@ A comprehensive backend API for the RSE Academy learning platform built with Nod
    
    # Email Configuration
    SMTP_HOST=smtp.gmail.com
-   SMTP_PORT=587
-   SMTP_USER=your-email@gmail.com
-   SMTP_PASS=your-app-password
+   SMTP_PORT=58   # Frontend URL
+   FRONTEND_URL=https://rse-academy.vercel.app-app-password
    
    # Frontend URL
    FRONTEND_URL=http://localhost:5173
@@ -98,7 +97,7 @@ A comprehensive backend API for the RSE Academy learning platform built with Nod
    npm run dev
    ```
 
-The API will be available at `http://localhost:5000`
+The API will be available at `https://api.rse-academy.com`
 
 ## API Documentation
 
@@ -283,7 +282,7 @@ JWT_EXPIRES_IN=7d
 CLOUDINARY_CLOUD_NAME=your-cloud-name
 CLOUDINARY_API_KEY=your-api-key
 CLOUDINARY_API_SECRET=your-api-secret
-FRONTEND_URL=https://your-frontend-domain.com
+FRONTEND_URL=https://rse-academy.vercel.app
 RATE_LIMIT_WINDOW_MS=900000
 RATE_LIMIT_MAX_REQUESTS=100
 ```
