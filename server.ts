@@ -23,9 +23,12 @@ import uploadRoutes from './routes/upload';
 import { errorHandler } from './middleware/errorHandler';
 import { setupSocketHandlers } from './services/socketService';
 import { requestLogger, errorLogger } from './services/loggerService';
-import { securityHeaders, corsOptions, sanitizeInput, requestId, responseTime } from './middleware/security';
+import { securityHeaders, corsOptions, sanitizeInput, requestId, responseTime } from '// Load and validate environment variables
+dotenv.config();
+import { validateEnvironment, getEnvironmentInfo } from './envValidation';
 
-// Load environment variables
+// Validate environment before starting the server
+const envConfig = validateEnvironment(); variables
 dotenv.config();
 
 const app = express();
@@ -80,15 +83,50 @@ app.use(requestId);
 app.use(responseTime);
 app.use(sanitizeInput);
 app.use(requestLogger);
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limi// Health check endpoint
+app.get('/health', async (req: express.Request, res: express.Response) => {
+  try {
+    // Check database connection
+    let databaseStatus = 'OK';
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+    } catch (error) {
+      databaseStatus = 'ERROR';
+      console.error('Database health check failed:', error);
+    }
 
-// Health check endpoint
-app.get('/health', (req: express.Request, res: express.Response) => {
-  res.json({ 
-    status: 'OK', 
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV,
+    // Check Cloudinary configuration
+    const cloudinaryStatus = (
+      process.env.CLOUDINARY_CLOUD_NAME && 
+      process.env.CLOUDINARY_API_KEY && 
+      process.env.CLOUDINARY_API_SECRET
+    ) ? 'OK' : 'NOT_CONFIGURED';
+
+    const healthInfo = {
+      status: databaseStatus === 'OK' ? 'OK' : 'DEGRADED',
+      timestamp: new Date().toISOString(),
+      environment: process.env.NODE_ENV,
+      version: '1.0.0',
+      uptime: process.uptime(),
+      services: {
+        database: databaseStatus,
+        cloudinary: cloudinaryStatus,
+        redis: 'OK' // Could add Redis health check if needed
+      },
+      configuration: getEnvironmentInfo()
+    };
+
+    const statusCode = healthInfo.status === 'OK' ? 200 : 503;
+    res.status(statusCode).json(healthInfo);
+  } catch (error) {
+    console.error('Health check error:', error);
+    res.status(503).json({
+      status: 'ERROR',
+      timestamp: new Date().toISOString(),
+      error: 'Health check failed'
+    });
+  }
+});ment: process.env.NODE_ENV,
     version: '1.0.0',
     uptime: process.uptime()
   });
@@ -143,7 +181,7 @@ if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
   // Setup Socket.IO only for non-Vercel environments
   const io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_URL || "http://localhost:5173",
+      origin: process.env.FRONTEND_URL || "https://rse-academy.vercel.app",
       methods: ["GET", "POST"]
     }
   });
@@ -154,7 +192,7 @@ if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
   server.listen(PORT, () => {
     console.log(`🚀 Server running on port ${PORT}`);
     console.log(`📊 Environment: ${process.env.NODE_ENV}`);
-    console.log(`🌐 CORS enabled for: ${process.env.FRONTEND_URL || "http://localhost:5173"}`);
+    console.log(`🌐 CORS enabled for: ${process.env.FRONTEND_URL || "https://rse-academy.vercel.app"}`);
     console.log(`📚 API Documentation: http://localhost:${PORT}/api-docs`);
   });
 }

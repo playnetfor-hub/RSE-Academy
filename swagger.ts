@@ -16,17 +16,16 @@ const options = {
       },
       license: {
         name: 'MIT',
-        url: 'https://opensource.org/licenses/MIT'
-      }
-    },
-    servers: [
+        url: 'https://opensource.org/licenses/MI    servers: [
       {
-        url: process.env.FRONTEND_URL || 'http://localhost:5000',
+        url: process.env.BACKEND_URL || 'http://localhost:5000',
         description: 'Development server'
       },
       {
         url: 'https://api.rse-academy.com',
         description: 'Production server'
+      }
+    ],ction server'
       }
     ],
     components: {
