@@ -12,11 +12,10 @@ npm install socket.io-client
 
 ## 2. Environment Variables
 
-Create a `.env` file in your frontend root directory:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-VITE_SOCKET_URL=http://localhost:5000
+Create a `.env` file in your frontend roo```env
+VITE_API_URL=https://api.rse-academy.com/api
+VITE_SOCKET_URL=https://api.rse-academy.com
+```localhost:5000
 ```
 
 For production, update these URLs to point to your deployed backend.
